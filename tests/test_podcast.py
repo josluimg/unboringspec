@@ -308,6 +308,9 @@ class FakeKokoro:
         self.tokenizer = FakeTokenizer()
         self.created = []
 
+    def get_voices(self):
+        return ["ef_dora", "em_alex", "em_santa"]
+
     def create(self, text, voice, speed=1.0, lang="en-us", is_phonemes=False):
         self.created.append((text, lang, is_phonemes))
         import numpy as np
