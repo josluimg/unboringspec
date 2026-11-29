@@ -123,7 +123,7 @@ def test_podcast_render_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setitem(tts.ENGINES, "fake", FakeEngine)
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
-    (wd / "podcast.json").write_text(EXAMPLE_SCRIPT.read_text(encoding="utf-8"))
+    (wd / "podcast.json").write_text(EXAMPLE_SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
 
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"])
     assert r.exit_code == 0, r.output

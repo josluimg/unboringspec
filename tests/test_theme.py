@@ -155,7 +155,7 @@ def _project(tmp_path, monkeypatch):
 
 def test_review_picks_up_unboring_css(tmp_path, monkeypatch):
     out = _project(tmp_path, monkeypatch)
-    (tmp_path / "unboring.css").write_text(EXAMPLE.read_text(encoding="utf-8"))
+    (tmp_path / "unboring.css").write_text(EXAMPLE.read_text(encoding="utf-8"), encoding="utf-8")
     r = runner.invoke(app, ["review", "specs/001-photo-albums", "--offline"])
     assert r.exit_code == 0, r.output
     assert "Theme:" in r.output and "--accent: #0f766e;" in out.read_text(encoding="utf-8")
