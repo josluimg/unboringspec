@@ -43,7 +43,7 @@ Funciona con el framework de SDD que ya usas (spec-kit, OpenSpec…) y con el ag
 ## Empezar
 
 ```bash
-uv tool install git+https://github.com/josluimg/unboringspec
+uv tool install unboringspec
 cd tu-proyecto
 unboring init --ai claude --podcast     # o copilot, codex, cursor, gemini
 ```

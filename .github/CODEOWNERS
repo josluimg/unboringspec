@@ -1,0 +1,6 @@
+# Releases are the maintainer's: the version, the changelog's release sections and the workflows that
+# build and publish the package are reviewed by them. See CONTRIBUTING.md#releases.
+/pyproject.toml               @josluimg
+/src/unboringspec/__init__.py @josluimg
+/CHANGELOG.md                 @josluimg
+/.github/                     @josluimg

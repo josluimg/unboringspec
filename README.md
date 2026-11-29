@@ -42,7 +42,7 @@ It plugs into the SDD framework you use (spec-kit, OpenSpec…) and the coding a
 ## Get started
 
 ```bash
-uv tool install git+https://github.com/josluimg/unboringspec
+uv tool install unboringspec
 cd your-project
 unboring init --ai claude --podcast     # or copilot, codex, cursor, gemini
 ```

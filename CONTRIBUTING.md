@@ -252,6 +252,34 @@ Work is planned as [GitHub issues](https://github.com/josluimg/unboringspec/issu
 - The README exists in English and Spanish (`README.es.md`). Change both in the same commit: same sections,
   links, commands and table rows. `tests/test_readmes.py` fails if they drift apart. Only the README is
   translated; `docs/` and this guide stay in English.
+- Leave the version and the release sections of `CHANGELOG.md` alone: they are part of a release (below).
+  Describe your change in the pull request; the maintainer turns merged pull requests into the changelog.
+- CI runs the tests on Linux, macOS and Windows, and builds and tries the package. It must be green.
+
+## Releases
+
+Releases are the maintainer's job. Contributors send pull requests; they never change the version, the changelog's
+release sections or the workflows in `.github/`. `CODEOWNERS` puts those files under the maintainer's review,
+and only the maintainer can create `v*` tags.
+
+A release, by the maintainer:
+
+1. **Open a *Release x.y.z* pull request** that sets `__version__` in `src/unboringspec/__init__.py` (the only
+   place the version lives) and adds a `## x.y.z` section at the top of `CHANGELOG.md`. Merge it when CI is green.
+2. **Tag `main`**: `git tag vx.y.z && git push origin vx.y.z`.
+3. **Approve the `pypi` environment** when the *Release* workflow asks. It then:
+   - runs the tests;
+   - checks that the tag matches the version and that the changelog has its section;
+   - builds the package;
+   - publishes it to PyPI through trusted publishing (no tokens, with signed provenance);
+   - creates the GitHub release with the changelog section as notes.
+
+To rehearse a release, run the *Release* workflow by hand from `main` (*Actions › Release › Run workflow*): it
+publishes to TestPyPI instead. TestPyPI accepts each version only once.
+
+Versions follow [semantic versioning](https://semver.org). While the major version is 0, a minor release can
+change behaviour or options. The JSON contracts (`insights.v1`, `podcast.v1`) have their own version: a breaking
+change there means a new contract file, whatever the package version is (see *Changing a contract*).
 
 ## Reporting a bug
 

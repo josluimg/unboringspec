@@ -1,21 +1,30 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "unboringspec"
-version = "0.2.0"
+dynamic = ["version", "readme"]
 description = "Specs your brain actually wants to review. A human review experience for Spec-Driven Development."
-readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-keywords = ["sdd", "spec-driven-development", "spec-kit", "code-review", "llm", "developer-experience"]
+authors = [{ name = "unboringspec contributors" }]
+keywords = ["sdd", "spec-driven-development", "spec-kit", "openspec", "code-review", "llm", "podcast", "developer-experience"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
   "typer>=0.12",
@@ -26,16 +35,42 @@ dependencies = [
 
 [project.optional-dependencies]
 llm = ["litellm>=1.40"]
-# Kokoro TTS. kokoro-onnx supports Python 3.10 to 3.13; on 3.14 use the macOS say engine or uv --python 3.12.
+# Kokoro TTS. kokoro-onnx supports Python 3.10 to 3.13; on 3.14 use system voices or a Python 3.12 install.
 podcast = ["kokoro-onnx>=0.4; python_version < '3.14'", "numpy"]
 dev = ["pytest>=8", "jsonschema>=4.18"]
+
+[project.urls]
+Homepage = "https://unboringspec.vercel.app"
+Documentation = "https://github.com/josluimg/unboringspec/blob/main/docs/setup.md"
+Repository = "https://github.com/josluimg/unboringspec"
+Issues = "https://github.com/josluimg/unboringspec/issues"
+Changelog = "https://github.com/josluimg/unboringspec/blob/main/CHANGELOG.md"
 
 [project.scripts]
 unboring = "unboringspec.cli:app"
 unboringspec = "unboringspec.cli:app"
 
+# One version, in one place: the package's __version__.
+[tool.hatch.version]
+path = "src/unboringspec/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/unboringspec"]
+
+# The PyPI page is README.md with its relative links and images made absolute, so they work there too.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#|mailto:)([^)\s]+\.(?:gif|png|jpg|jpeg|svg))\)'
+replacement = '](https://raw.githubusercontent.com/josluimg/unboringspec/main/\1)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
+replacement = '](https://github.com/josluimg/unboringspec/blob/main/\1)'
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

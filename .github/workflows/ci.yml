@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:  # the release runs the same checks first
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        # numpy runs the Kokoro tests that use fake models; Kokoro itself is not installed.
+        run: python -m pip install -e ".[dev]" numpy
+      - name: Test
+        run: python -m pytest -q
+
+  package:
+    name: Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Install the wheel in a clean environment and use it
+        shell: bash
+        run: |
+          python -m venv /tmp/clean
+          if [ -f /tmp/clean/Scripts/python.exe ]; then PY=/tmp/clean/Scripts/python.exe; BIN=/tmp/clean/Scripts; else PY=/tmp/clean/bin/python; BIN=/tmp/clean/bin; fi
+          "$PY" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$BIN/unboring" version
+          "$PY" -m unboringspec version
+          "$BIN/unboring" schema insights > /dev/null
+          "$BIN/unboring" schema podcast > /dev/null
+          mkdir project && cd project
+          "$BIN/unboring" init --ai claude --podcast
+          test -f .claude/skills/unboring-review/SKILL.md
+          "$BIN/unboring" review "$GITHUB_WORKSPACE/examples/speckit/specs/001-photo-albums" --offline
+          test -f .unboring/001-photo-albums/review.html
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: dist
+          path: dist/
