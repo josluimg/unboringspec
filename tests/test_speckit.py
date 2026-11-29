@@ -75,7 +75,7 @@ def test_cli_offline(tmp_path):
     out = tmp_path / "review.html"
     result = CliRunner().invoke(app, ["review", str(EXAMPLE), "--offline", "-o", str(out)])
     assert result.exit_code == 0, result.output
-    html = out.read_text()
+    html = out.read_text(encoding="utf-8")
     assert "Shared Photo Albums" in html
     assert "Needs your judgment" in html
     assert "spec.md:" in html

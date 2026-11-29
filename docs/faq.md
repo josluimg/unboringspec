@@ -8,7 +8,10 @@
 - [Requirements](#requirements)
   - [What do I need to install?](#what-do-i-need-to-install)
   - [What do I need for the podcast?](#what-do-i-need-for-the-podcast)
+  - [Windows blocks `unboring.exe`. What can I do?](#windows-blocks-unboringexe-what-can-i-do)
   - [My project is pure Node / TypeScript. Do I need Python?](#my-project-is-pure-node--typescript-do-i-need-python)
+  - [Can I try a version that is not released yet?](#can-i-try-a-version-that-is-not-released-yet)
+  - [How do I check that a release is genuine?](#how-do-i-check-that-a-release-is-genuine)
 - [The review](#the-review)
   - [Does the review cost tokens?](#does-the-review-cost-tokens)
   - [Will unboringspec change my spec?](#will-unboringspec-change-my-spec)
@@ -123,7 +126,7 @@ python -m unboringspec render specs/001-x
 ```
 
 Every command and option is the same. It needs the package installed in that Python, for example with
-`pip install git+https://github.com/josluimg/unboringspec` inside your virtual environment: `uv tool` and pipx keep
+`pip install unboringspec` inside your virtual environment: `uv tool` and pipx keep
 it in an isolated environment the plain `python` does not see. The agent skills fall back to `python -m unboringspec`
 on their own when `unboring` does not start.
 
@@ -133,12 +136,32 @@ Today you need `uv`, a single binary that brings its own Python; nothing Python 
 `package.json`. You can even run the tool without installing it:
 
 ```bash
-uvx --from git+https://github.com/josluimg/unboringspec unboring review specs/001-x --offline
+uvx --from unboringspec unboring review specs/001-x --offline
 ```
 
 Teams on spec-kit already have uv, since spec-kit's own CLI is installed with it. A Python-free distribution through
 npm is planned: standalone binaries ([#34](https://github.com/josluimg/unboringspec/issues/34)) and Kokoro voices as
 a separate optional package ([#35](https://github.com/josluimg/unboringspec/issues/35)).
+
+### Can I try a version that is not released yet?
+
+Yes, straight from GitHub. Releases come from PyPI; GitHub has whatever is on `main` today, and every pull request's
+branch, which is how a fix can be tried before it is merged:
+
+```bash
+uv tool install --reinstall "unboringspec @ git+https://github.com/josluimg/unboringspec"
+uv tool install --reinstall "unboringspec @ git+https://github.com/josluimg/unboringspec@<branch>"
+```
+
+Add extras the usual way, e.g. `"unboringspec[podcast] @ git+…"`. Go back to the release with
+`uv tool install --reinstall unboringspec`.
+
+### How do I check that a release is genuine?
+
+Every release is built and published by the repository's own release workflow, with no passwords or tokens
+involved, and each file on PyPI carries a signed provenance statement: on the PyPI page, *Verified details* says
+which repository and workflow produced it. For locked-down environments, pin the exact files with hashes, for
+example from `pip download unboringspec==0.5.0` and `pip hash`, and install with `pip install --require-hashes -r requirements.txt`.
 
 ## The review
 

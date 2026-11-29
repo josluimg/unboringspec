@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sys
 import webbrowser
 from pathlib import Path
 from typing import List, Optional
@@ -38,6 +39,12 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+# Windows consoles and pipes default to a legacy code page (cp1252) that cannot print ✓ or →, and an
+# agent reading this output through a pipe would get a crash instead. UTF-8 everywhere.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure") and (getattr(_stream, "encoding", "") or "").lower().replace("-", "") != "utf8":
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # soft_wrap: agents parse this output, so never break paths across lines.
 console = Console(soft_wrap=True)
 

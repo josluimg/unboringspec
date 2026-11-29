@@ -131,10 +131,10 @@ def test_format_drift_is_reported():
 def test_missing_deltas_respect_skip_specs(tmp_path):
     change = tmp_path / "openspec/changes/refactor-only"
     change.mkdir(parents=True)
-    (change / "proposal.md").write_text("## Why\n\nTidy up.\n\n## What Changes\n\n- Refactor.\n")
-    (change / "tasks.md").write_text("- [ ] 1.1 Refactor\n")
+    (change / "proposal.md").write_text("## Why\n\nTidy up.\n\n## What Changes\n\n- Refactor.\n", encoding="utf-8")
+    (change / "tasks.md").write_text("- [ ] 1.1 Refactor\n", encoding="utf-8")
     assert any("no spec deltas" in w for w in load(change).warnings)
-    (change / ".openspec.yaml").write_text("schema: spec-driven\nskip_specs: true\n")
+    (change / ".openspec.yaml").write_text("schema: spec-driven\nskip_specs: true\n", encoding="utf-8")
     assert load(change).warnings == []
 
 
@@ -145,7 +145,7 @@ def test_offline_review_shows_delta_tags(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     r = CliRunner().invoke(app, ["review", str(EXAMPLE), "--offline"])
     assert r.exit_code == 0, r.output
-    html = (tmp_path / ".unboring/add-invite-link-revocation/review.html").read_text()
+    html = (tmp_path / ".unboring/add-invite-link-revocation/review.html").read_text(encoding="utf-8")
     for op in ("added", "modified", "removed", "renamed"):
         assert f"tag-change-{op}" in html
     assert "Breaking change" in html
@@ -161,4 +161,4 @@ def test_summary_counts_requirement_changes():
 def test_example_matches_fixture():
     for f in CHANGE.rglob("*"):
         if f.is_file():
-            assert (EXAMPLE / f.relative_to(CHANGE)).read_text() == f.read_text(), f"{f.name} differs"
+            assert (EXAMPLE / f.relative_to(CHANGE)).read_text(encoding="utf-8") == f.read_text(encoding="utf-8"), f"{f.name} differs"

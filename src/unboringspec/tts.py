@@ -37,7 +37,7 @@ from pathlib import Path
 SAMPLE_RATE = 24000
 PAUSE_MS = 350  # silence between turns
 Role = str  # "guide" | "skeptic"
-REPO = "git+https://github.com/josluimg/unboringspec"
+PACKAGE = "unboringspec"  # on PyPI
 
 
 class EngineUnavailable(RuntimeError):
@@ -270,7 +270,7 @@ def kokoro_dir() -> Path:
 def kokoro_install_hint() -> str:
     """The exact command to add Kokoro, depending on how unboringspec was installed here."""
     prefix = Path(sys.prefix).as_posix().lower()
-    spec = f'"unboringspec[podcast] @ {REPO}"'
+    spec = f'"{PACKAGE}[podcast]"'
     if "/uv/tools/" in prefix:
         return f"uv tool install --python 3.12 --reinstall {spec}"
     if "/pipx/venvs/" in prefix:
@@ -361,9 +361,10 @@ class KokoroEngine(Engine):
 
     def synth(self, text: str, voice: str, lang: str, speed: float, out: Path, terms: Terms = ()) -> None:
         import numpy as np
-        from kokoro_onnx import Kokoro
 
         if self._model is None:
+            from kokoro_onnx import Kokoro
+
             model, voices = self._paths()
             try:
                 self._model = Kokoro(str(model), str(voices))

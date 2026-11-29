@@ -9,7 +9,7 @@ from unboringspec.render import calls_to_make, render_html
 
 ROOT = Path(__file__).parent.parent
 SPEC = ROOT / "examples/speckit/specs/001-photo-albums"
-INSIGHTS = json.loads((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text())
+INSIGHTS = json.loads((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text(encoding="utf-8"))
 
 
 def agent_ir(must):

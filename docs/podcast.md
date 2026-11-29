@@ -95,7 +95,7 @@ Voices on macOS (x86_64), Python 3.14.3, language 'es'
 
   ✓ system (say)  ready · Mónica and Eddy (Español (España))
   ✗ kokoro  The Kokoro package is not installed.
-      → uv tool install --python 3.12 "unboringspec[podcast] @ git+https://github.com/josluimg/unboringspec"
+      → uv tool install --python 3.12 "unboringspec[podcast]"
 ```
 
 Run the suggested command, then `unboring podcast setup` again: it offers to download the model, and you are
@@ -124,9 +124,9 @@ uv solves for you:
 
 | How you installed unboringspec | Add Kokoro |
 |---|---|
-| `uv tool` (recommended) | `uv tool install --python 3.12 --reinstall "unboringspec[podcast] @ git+https://github.com/josluimg/unboringspec"` |
+| `uv tool` (recommended) | `uv tool install --python 3.12 --reinstall "unboringspec[podcast]"` |
 | `pipx` | `pipx inject unboringspec kokoro-onnx numpy` (on Python 3.14: `pipx install --force --python python3.12 ...`) |
-| `pip` in a venv (Python ≤ 3.13) | `pip install "unboringspec[podcast] @ git+https://github.com/josluimg/unboringspec"` |
+| `pip` in a venv (Python ≤ 3.13) | `pip install "unboringspec[podcast]"` |
 
 `unboring podcast setup` detects which case you are in and prints the right line. The model goes to
 `~/.cache/unboringspec/kokoro` (override with `UNBORING_KOKORO_DIR`); delete that folder to remove it.

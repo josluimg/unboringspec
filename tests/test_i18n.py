@@ -45,7 +45,7 @@ def test_language_codes_fall_back_to_english():
 
 def spanish_page():
     ir = get_adapter(ES).load(ES)
-    insights = (ROOT / "schemas/examples/001-photo-albums.insights.json").read_text()
+    insights = (ROOT / "schemas/examples/001-photo-albums.insights.json").read_text(encoding="utf-8")
     ir, _ = apply_insights(ir, parse_insights(insights), "agent")
     return render_html(ir, lang="es")
 
@@ -89,7 +89,7 @@ def test_cli_render_lang(tmp_path, monkeypatch):
     shutil.copytree(ES, spec)
     r = runner.invoke(app, ["review", str(spec), "--offline", "--lang", "es"])
     assert r.exit_code == 0, r.output
-    assert "1 · Necesita tu decisión" in (tmp_path / ".unboring/001-albumes-compartidos/review.html").read_text()
+    assert "1 · Necesita tu decisión" in (tmp_path / ".unboring/001-albumes-compartidos/review.html").read_text(encoding="utf-8")
 
 
 # --- specs written in Spanish ------------------------------------------------------

@@ -12,22 +12,23 @@ Questions about costs, tokens or requirements: [faq.md](faq.md).
 
 ## Install
 
-unboringspec is a command-line tool, `unboring`. It is not on PyPI yet, so install it from GitHub.
+unboringspec is a command-line tool, `unboring`, published on [PyPI](https://pypi.org/project/unboringspec/).
 [uv](https://docs.astral.sh/uv/) is the recommended way: it keeps the tool isolated and picks a compatible
 Python for you.
 
 ```bash
-uv tool install git+https://github.com/josluimg/unboringspec
+uv tool install unboringspec
 ```
 
-Alternatives: `pipx install git+https://github.com/josluimg/unboringspec`, or `pip install` it into a virtual
-environment. Check it with `unboring version`.
+Alternatives: `pipx install unboringspec`, or `pip install` it into a virtual
+environment. Check it with `unboring version`. To try a version that is not released yet, or a pull request,
+see the [FAQ](faq.md#can-i-try-a-version-that-is-not-released-yet).
 
 Optional extras, only if you need them:
 
 | Extra | For | Add it with |
 |---|---|---|
-| `llm` | [API mode](#in-ci): calling a model directly, e.g. in CI | `uv tool install "unboringspec[llm] @ git+https://github.com/josluimg/unboringspec"` |
+| `llm` | [API mode](#in-ci): calling a model directly, e.g. in CI | `uv tool install "unboringspec[llm]"` |
 | `podcast` | Natural podcast voices (Kokoro) | See [podcast.md](podcast.md#voices); `unboring podcast setup` prints the exact command |
 
 ## In your IDE with a coding agent
@@ -161,7 +162,7 @@ There is no agent in CI, so the CLI calls a model directly through [LiteLLM](htt
 (Anthropic, OpenAI, Azure, Bedrock, Ollama...). Set the provider's API key as a secret.
 
 ```bash
-pip install "unboringspec[llm] @ git+https://github.com/josluimg/unboringspec"
+pip install "unboringspec[llm]"
 unboring review specs/001-my-feature --model anthropic/claude-sonnet-5-5
 ```
 
@@ -183,7 +184,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install "unboringspec[llm] @ git+https://github.com/josluimg/unboringspec"
+      - run: pip install "unboringspec[llm]"
       - name: Review changed specs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

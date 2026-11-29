@@ -9,8 +9,8 @@ spec, validating citations, rendering the page). You do the analysis. No API key
 2. **Check the CLI** with `unboring version`. If the command is not found or is blocked (on Windows an
    antivirus or company policy can block `unboring.exe`), try `python -m unboringspec version`; if that works,
    use `python -m unboringspec` wherever these steps say `unboring`. If neither works, tell the user to install it
-   with `uv tool install git+https://github.com/josluimg/unboringspec`
-   (or `pipx install git+https://github.com/josluimg/unboringspec`) and stop.
+   with `uv tool install unboringspec`
+   (or `pipx install unboringspec`) and stop.
 3. **Get the prompt:** run `unboring prompt <folder>`. It prints the path of a prompt file and the path
    where your output must go.
 4. **Do the analysis:** read the prompt file completely and follow it. Write ONLY the JSON object to the

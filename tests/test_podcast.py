@@ -51,15 +51,15 @@ def script(**over) -> dict:
 
 
 def test_published_schema_matches_model():
-    published = json.loads(PUBLISHED.read_text())
+    published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     assert published == podcast_json_schema(), f"Regenerate with: unboring schema podcast > {PUBLISHED.relative_to(ROOT)}"
     assert published["$id"] == PODCAST_SCHEMA_ID
     jsonschema.Draft202012Validator.check_schema(published)
 
 
 def test_example_script_is_valid_and_fully_cited():
-    jsonschema.validate(json.loads(EXAMPLE_SCRIPT.read_text()), json.loads(PUBLISHED.read_text()))
-    turns, problems = validate_script(parse_script(EXAMPLE_SCRIPT.read_text()), docs())
+    jsonschema.validate(json.loads(EXAMPLE_SCRIPT.read_text(encoding="utf-8")), json.loads(PUBLISHED.read_text(encoding="utf-8")))
+    turns, problems = validate_script(parse_script(EXAMPLE_SCRIPT.read_text(encoding="utf-8")), docs())
     assert problems == []
     assert len(turns) > 30
 
@@ -123,14 +123,14 @@ def test_podcast_render_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setitem(tts.ENGINES, "fake", FakeEngine)
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
-    (wd / "podcast.json").write_text(EXAMPLE_SCRIPT.read_text())
+    (wd / "podcast.json").write_text(EXAMPLE_SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
 
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"])
     assert r.exit_code == 0, r.output
     audio = next(wd.glob("podcast.*[3v]"))  # mp3 with ffmpeg, wav without
     assert audio.stat().st_size > 0
-    assert "**Lucía:**" in (wd / "podcast.md").read_text()
-    html = (wd / "review.html").read_text()
+    assert "**Lucía:**" in (wd / "podcast.md").read_text(encoding="utf-8")
+    html = (wd / "review.html").read_text(encoding="utf-8")
     assert f'src="{audio.name}"' in html and "Álbumes familiares" in html
 
 
@@ -139,7 +139,7 @@ def test_podcast_render_rejects_bad_cast(tmp_path, monkeypatch):
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
     bad = script(hosts=[{"id": "A", "name": "X", "role": "guide"}])
-    (wd / "podcast.json").write_text(json.dumps(bad))
+    (wd / "podcast.json").write_text(json.dumps(bad), encoding="utf-8")
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "say"])
     assert r.exit_code == 1
     assert "not a valid podcast script" in r.output
@@ -181,10 +181,10 @@ def test_init_podcast_can_be_added_later(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init", "--ai", "claude"])
     review = tmp_path / ".claude/skills/unboring-review/SKILL.md"
-    review.write_text("customised")
+    review.write_text("customised", encoding="utf-8")
     r = runner.invoke(app, ["init", "--ai", "claude", "--podcast"])
     assert r.exit_code == 0, r.output
-    assert review.read_text() == "customised"  # existing skill untouched
+    assert review.read_text(encoding="utf-8") == "customised"  # existing skill untouched
     assert (tmp_path / ".claude/skills/unboring-podcast/SKILL.md").exists()
 
 
@@ -192,7 +192,7 @@ def test_init_installs_both_skills(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     r = runner.invoke(app, ["init", "--ai", "claude", "--ai", "gemini", "--podcast"])
     assert r.exit_code == 0, r.output
-    podcast = (tmp_path / ".claude/skills/unboring-podcast/SKILL.md").read_text()
+    podcast = (tmp_path / ".claude/skills/unboring-podcast/SKILL.md").read_text(encoding="utf-8")
     assert "name: unboring-podcast" in podcast and "unboring podcast render" in podcast
     assert "allowed-tools: Bash(unboring:*)" in podcast
     assert (tmp_path / ".gemini/commands/unboring.podcast.toml").exists()
@@ -208,7 +208,7 @@ def test_every_integration_renders_every_skill():
 def test_schema_command_podcast():
     r = runner.invoke(app, ["schema", "podcast"])
     assert r.exit_code == 0
-    assert json.loads(r.output) == json.loads(PUBLISHED.read_text())
+    assert json.loads(r.output) == json.loads(PUBLISHED.read_text(encoding="utf-8"))
 
 
 # --- tones -----------------------------------------------------------------------
@@ -253,13 +253,13 @@ def test_render_uses_tone_speed_and_shows_label(tmp_path, monkeypatch):
     monkeypatch.setitem(tts.ENGINES, "spy", SpeedSpy)
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
-    data = json.loads(EXAMPLE_SCRIPT.read_text())
+    data = json.loads(EXAMPLE_SCRIPT.read_text(encoding="utf-8"))
     data["tone"] = "sports"
-    (wd / "podcast.json").write_text(json.dumps(data))
+    (wd / "podcast.json").write_text(json.dumps(data), encoding="utf-8")
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "spy"])
     assert r.exit_code == 0, r.output
     assert set(speeds) == {tone_speed("sports")} == {1.32}  # 1.2 base x sports pace 1.1
-    assert "Retransmisión deportiva" in (wd / "review.html").read_text()  # Spanish script → Spanish page
+    assert "Retransmisión deportiva" in (wd / "review.html").read_text(encoding="utf-8")  # Spanish script → Spanish page
 
     speeds.clear()
     runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "spy", "--speed", "0.8"])
@@ -308,6 +308,9 @@ class FakeKokoro:
         self.tokenizer = FakeTokenizer()
         self.created = []
 
+    def get_voices(self):
+        return ["ef_dora", "em_alex", "em_santa"]
+
     def create(self, text, voice, speed=1.0, lang="en-us", is_phonemes=False):
         self.created.append((text, lang, is_phonemes))
         import numpy as np
@@ -336,7 +339,7 @@ def test_terms_are_optional_in_the_contract():
     assert parse_script(json.dumps(script())).terms == []
     parsed = parse_script(json.dumps(script(terms=[{"text": "Snowflake", "lang": "en"}])))
     assert parsed.terms[0].text == "Snowflake"
-    jsonschema.validate(script(terms=[{"text": "endpoint", "lang": "en"}]), json.loads(PUBLISHED.read_text()))
+    jsonschema.validate(script(terms=[{"text": "endpoint", "lang": "en"}]), json.loads(PUBLISHED.read_text(encoding="utf-8")))
 
 
 def test_prompt_keeps_jargon_and_says_especificacion():
@@ -357,9 +360,9 @@ def test_render_passes_terms_to_the_engine(tmp_path, monkeypatch):
     monkeypatch.setitem(tts.ENGINES, "spy", TermsSpy)
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
-    data = json.loads(EXAMPLE_SCRIPT.read_text())
+    data = json.loads(EXAMPLE_SCRIPT.read_text(encoding="utf-8"))
     data["terms"] = [{"text": "HEIC", "lang": "en"}]
-    (wd / "podcast.json").write_text(json.dumps(data))
+    (wd / "podcast.json").write_text(json.dumps(data), encoding="utf-8")
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "spy"])
     assert r.exit_code == 0, r.output
     assert seen and all(t == [("HEIC", "en")] for t in seen)
@@ -377,7 +380,7 @@ def test_player_with_visible_speed_and_native_fallback(tmp_path, monkeypatch):
     wd.mkdir(parents=True)
     shutil.copy(EXAMPLE_SCRIPT, wd / "podcast.json")  # a Spanish script
     assert runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"]).exit_code == 0
-    html = (wd / "review.html").read_text()
+    html = (wd / "review.html").read_text(encoding="utf-8")
     player = html.split('<div class="player"')[1].split("<audio")[0]
     assert 'aria-label="Reproductor del episodio"' in html
     assert [b for b in ("1×", "1,25×", "1,5×", "2×") if b in player] == ["1×", "1,25×", "1,5×", "2×"]
@@ -408,7 +411,7 @@ def test_player_seeks_on_release_and_recovers_a_stall(tmp_path, monkeypatch):
     wd.mkdir(parents=True)
     shutil.copy(EXAMPLE_SCRIPT, wd / "podcast.json")
     assert runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"]).exit_code == 0
-    html = (wd / "review.html").read_text()
+    html = (wd / "review.html").read_text(encoding="utf-8")
     script = html.split("// Podcast player (#57)")[1].split('document.getElementById("copy")')[0]
     assert 'seek.addEventListener("pointerdown"' in script and "window.addEventListener(\"pointerup\", release)" in script
     assert "if (!dragging) seekTo(" in script  # keyboard steps seek right away, drags only on release
@@ -491,7 +494,7 @@ def test_render_records_the_voices_it_used(tmp_path, monkeypatch):
     shutil.copy(EXAMPLE_SCRIPT, wd / "podcast.json")
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake", "--voice-skeptic", "x_y"])
     assert r.exit_code == 0, r.output
-    meta = json.loads((wd / "podcast.meta.json").read_text())
+    meta = json.loads((wd / "podcast.meta.json").read_text(encoding="utf-8"))
     assert meta["voices"] == {"guide": "g", "skeptic": "x_y"}
 
 
@@ -522,7 +525,7 @@ def test_chapters_are_optional_in_the_contract_and_the_prompt_asks_for_them():
     data = script()
     data["turns"][0]["chapter"] = "hook"
     assert parse_script(json.dumps(data)).turns[0].chapter == "hook"
-    jsonschema.validate(data, json.loads(PUBLISHED.read_text()))
+    jsonschema.validate(data, json.loads(PUBLISHED.read_text(encoding="utf-8")))
     data["turns"][0]["chapter"] = "intermission"
     with pytest.raises(Exception):
         parse_script(json.dumps(data))
@@ -543,24 +546,24 @@ def test_render_times_chapters_into_the_mp3_the_meta_and_the_page(tmp_path, monk
     monkeypatch.setattr(tts, "assemble", spy)
     wd = tmp_path / ".unboring/001-photo-albums"
     wd.mkdir(parents=True)
-    data = json.loads(EXAMPLE_SCRIPT.read_text())  # Spanish
+    data = json.loads(EXAMPLE_SCRIPT.read_text(encoding="utf-8"))  # Spanish
     for t in data["turns"]:
         t.pop("chapter", None)
     data["turns"][0]["chapter"] = "hook"
     data["turns"][3]["chapter"] = "to_decide"
-    (wd / "podcast.json").write_text(json.dumps(data))
+    (wd / "podcast.json").write_text(json.dumps(data), encoding="utf-8")
     r = runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"])
     assert r.exit_code == 0, r.output
     # Each fake turn lasts 0.1 s, plus the pause between turns.
     step = 0.1 + tts.PAUSE_MS / 1000
     assert [(t, round(s, 2)) for t, s, _ in seen["chapters"]] == [("Intro", 0.0), ("Lo que te toca decidir", round(3 * step, 2))]
-    meta = json.loads((wd / "podcast.meta.json").read_text())
+    meta = json.loads((wd / "podcast.meta.json").read_text(encoding="utf-8"))
     assert [c["id"] for c in meta["chapters"]] == ["hook", "to_decide"]
-    html = (wd / "review.html").read_text()
+    html = (wd / "review.html").read_text(encoding="utf-8")
     nav = html.split('<nav class="chapters"')[1].split("</nav>")[0]
     assert "Intro" in nav and "Lo que te toca decidir" in nav and 'data-start="0.0"' in nav
     assert '<p class="chapter-title">Lo que te toca decidir</p>' in html
-    assert "## Lo que te toca decidir" in (wd / "podcast.md").read_text()
+    assert "## Lo que te toca decidir" in (wd / "podcast.md").read_text(encoding="utf-8")
 
 
 def test_page_ignores_chapters_it_does_not_know(tmp_path, monkeypatch):
@@ -572,8 +575,8 @@ def test_page_ignores_chapters_it_does_not_know(tmp_path, monkeypatch):
     wd.mkdir(parents=True)
     shutil.copy(EXAMPLE_SCRIPT, wd / "podcast.json")
     assert runner.invoke(app, ["podcast", "render", str(EXAMPLE_SPEC), "--engine", "fake"]).exit_code == 0
-    meta = json.loads((wd / "podcast.meta.json").read_text())
+    meta = json.loads((wd / "podcast.meta.json").read_text(encoding="utf-8"))
     meta["chapters"] = [{"id": "hook", "start": 0}, {"id": "<script>", "start": 1}, {"id": "close", "start": "x"}]
-    (wd / "podcast.meta.json").write_text(json.dumps(meta))
+    (wd / "podcast.meta.json").write_text(json.dumps(meta), encoding="utf-8")
     ir = get_adapter(EXAMPLE_SPEC).load(EXAMPLE_SPEC)
     assert find_podcast(wd, ir)["chapters"] == [{"id": "hook", "start": 0.0}]

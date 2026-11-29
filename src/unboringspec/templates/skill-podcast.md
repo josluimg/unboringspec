@@ -12,7 +12,7 @@ No API key is involved.
 2. **Check the CLI** with `unboring version`. If the command is not found or is blocked (on Windows an
    antivirus or company policy can block `unboring.exe`), try `python -m unboringspec version`; if that works,
    use `python -m unboringspec` wherever these steps say `unboring`. If neither works, tell the user to install it
-   with `uv tool install git+https://github.com/josluimg/unboringspec` and stop.
+   with `uv tool install unboringspec` and stop.
 3. **Check the voices** with `unboring podcast engines --lang <language>`. It is enough that one engine is
    ready (system voices are fine). If none is, show the user the fix it prints and stop. Never install
    packages or download the Kokoro model on your own: the user runs `unboring podcast setup` when they want it.
