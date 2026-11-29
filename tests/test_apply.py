@@ -63,11 +63,11 @@ def test_speckit_routes_points_to_the_command_that_owns_their_file(tmp_path, hom
     ])
     steps = plan_apply(r, ir, ad, SPECKIT, tmp_path)
     assert [(p.step.id, len(p.items)) for p in steps] == [("clarify", 1), ("plan", 2), ("tasks", 0), ("analyze", 0)]
-    clarify = steps[0].input_file.read_text()
+    clarify = steps[0].input_file.read_text(encoding="utf-8")
     assert "- Q: should links expire or be revocable? (spec.md:45) → A: Revocable, 90 days" in clarify
     assert "do not ask them again" in clarify
     assert "Upload path" not in clarify  # approvals need no command
-    plan = steps[1].input_file.read_text()
+    plan = steps[1].input_file.read_text(encoding="utf-8")
     assert "monthly storage budget" in plan and "Reviewer: half-hour timezones?" in plan
     assert steps[2].input_file is None and steps[3].step.optional
 
@@ -96,7 +96,7 @@ def test_speckit_invocation_follows_how_it_was_installed(tmp_path, home, install
     shutil.copytree(SPECKIT, spec)
     (project / ".specify").mkdir()
     (project / installed).parent.mkdir(parents=True, exist_ok=True)
-    (project / installed).write_text("x")
+    (project / installed).write_text("x", encoding="utf-8")
     ad, ir = load(spec)
     r = review(ir, [("answer", "should links expire or be revocable?", "Revocable")])
     clarify = plan_apply(r, ir, ad, spec, tmp_path / "wd")[0]
@@ -105,7 +105,7 @@ def test_speckit_invocation_follows_how_it_was_installed(tmp_path, home, install
 
 def test_commands_installed_in_the_home_folder_are_found(tmp_path, home):
     (home / ".claude/skills/speckit-clarify").mkdir(parents=True)
-    (home / ".claude/skills/speckit-clarify/SKILL.md").write_text("x")
+    (home / ".claude/skills/speckit-clarify/SKILL.md").write_text("x", encoding="utf-8")
     ad, ir = load(SPECKIT)
     r = review(ir, [("answer", "should links expire or be revocable?", "Revocable")])
     assert plan_apply(r, ir, ad, SPECKIT, tmp_path)[0].invocation == "/speckit-clarify"
@@ -124,7 +124,7 @@ def test_openspec_folds_everything_into_update(tmp_path, home):
     ])
     steps = plan_apply(r, ir, ad, OPENSPEC, tmp_path)
     assert [(p.step.id, p.invocation) for p in steps] == [("update", "/opsx:update add-invite-link-revocation")]
-    text = steps[0].input_file.read_text()
+    text = steps[0].input_file.read_text(encoding="utf-8")
     assert "Reviewer: why rotate?" in text and "Approved by the reviewer (leave as is)" in text
 
 
@@ -136,7 +136,7 @@ def test_openspec_invocation_keeps_the_change_id():
 def test_generic_specs_are_edited_directly(tmp_path, home):
     folder = tmp_path / "rfc"
     folder.mkdir()
-    (folder / "rfc.md").write_text("# Search\n\n- [NEEDS CLARIFICATION: which index?]\n")
+    (folder / "rfc.md").write_text("# Search\n\n- [NEEDS CLARIFICATION: which index?]\n", encoding="utf-8")
     ad, ir = load(folder)
     keys = review_keys(ir)
     q = ir.questions[0]
@@ -198,14 +198,14 @@ def test_no_active_feature_is_reported(tmp_path, monkeypatch):
 def test_another_active_feature_is_reported(tmp_path, monkeypatch):
     monkeypatch.delenv("SPECIFY_FEATURE_DIRECTORY", raising=False)
     project, spec = _speckit_project(tmp_path)
-    (project / ".specify/feature.json").write_text('{"feature_directory": "specs/002-login"}')
+    (project / ".specify/feature.json").write_text('{"feature_directory": "specs/002-login"}', encoding="utf-8")
     [msg] = get_adapter(spec).apply_checks(spec)
     assert "active feature is specs/002-login, not specs/001-photo-albums" in msg and "Ask the user" in msg
 
 
 def test_matching_active_feature_needs_nothing(tmp_path, monkeypatch):
     project, spec = _speckit_project(tmp_path)
-    (project / ".specify/feature.json").write_text('{"feature_directory": "specs/001-photo-albums"}')
+    (project / ".specify/feature.json").write_text('{"feature_directory": "specs/001-photo-albums"}', encoding="utf-8")
     monkeypatch.delenv("SPECIFY_FEATURE_DIRECTORY", raising=False)
     assert get_adapter(spec).apply_checks(spec) == []
     monkeypatch.setenv("SPECIFY_FEATURE_DIRECTORY", "specs/002-login")  # the env var wins, like in spec-kit

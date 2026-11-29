@@ -19,7 +19,7 @@ EXAMPLE_SPEC = ROOT / "examples/speckit/specs/001-photo-albums"
 
 
 def test_published_schema_matches_model():
-    published = json.loads(PUBLISHED.read_text())
+    published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     assert published == json_schema(), (
         f"{PUBLISHED.name} is out of date. Regenerate it with: unboring schema > {PUBLISHED.relative_to(ROOT)}"
     )
@@ -28,24 +28,24 @@ def test_published_schema_matches_model():
 
 
 def test_published_schema_is_valid_json_schema():
-    jsonschema.Draft202012Validator.check_schema(json.loads(PUBLISHED.read_text()))
+    jsonschema.Draft202012Validator.check_schema(json.loads(PUBLISHED.read_text(encoding="utf-8")))
 
 
 def test_example_validates_against_published_schema():
-    schema = json.loads(PUBLISHED.read_text())
-    example = json.loads(EXAMPLE_INSIGHTS.read_text())
+    schema = json.loads(PUBLISHED.read_text(encoding="utf-8"))
+    example = json.loads(EXAMPLE_INSIGHTS.read_text(encoding="utf-8"))
     jsonschema.validate(example, schema)
 
 
 def test_example_citations_all_resolve():
     ir = get_adapter(EXAMPLE_SPEC).load(EXAMPLE_SPEC)
-    _, dropped = apply_insights(ir, parse_insights(EXAMPLE_INSIGHTS.read_text()), "test")
+    _, dropped = apply_insights(ir, parse_insights(EXAMPLE_INSIGHTS.read_text(encoding="utf-8")), "test")
     assert dropped == 0
 
 
 def test_schema_rejects_uncited_items():
-    schema = json.loads(PUBLISHED.read_text())
-    example = json.loads(EXAMPLE_INSIGHTS.read_text())
+    schema = json.loads(PUBLISHED.read_text(encoding="utf-8"))
+    example = json.loads(EXAMPLE_INSIGHTS.read_text(encoding="utf-8"))
     example["decisions"][0]["sources"] = []
     try:
         jsonschema.validate(example, schema)
@@ -56,7 +56,7 @@ def test_schema_rejects_uncited_items():
 
 def test_parsing_is_lenient_where_the_schema_is_strict():
     """One uncited item is dropped with a count, not a failed review."""
-    example = json.loads(EXAMPLE_INSIGHTS.read_text())
+    example = json.loads(EXAMPLE_INSIGHTS.read_text(encoding="utf-8"))
     example["decisions"][0]["sources"] = []
     ir = get_adapter(EXAMPLE_SPEC).load(EXAMPLE_SPEC)
     _, dropped = apply_insights(ir, parse_insights(json.dumps(example)), "test")
@@ -66,4 +66,4 @@ def test_parsing_is_lenient_where_the_schema_is_strict():
 def test_schema_command_prints_published_schema():
     r = CliRunner().invoke(app, ["schema"])
     assert r.exit_code == 0
-    assert json.loads(r.output) == json.loads(PUBLISHED.read_text())
+    assert json.loads(r.output) == json.loads(PUBLISHED.read_text(encoding="utf-8"))

@@ -160,14 +160,14 @@ def test_end_to_end_review_feedback_next_iteration(tmp_path, monkeypatch):
 
     review = review_of(analysed(spec), [("answer", BUDGET, "10 GB"), ("approve", "Invite model", ""), ("approve", "Upload path", "")])
     path = tmp_path / "Downloads-review.md"
-    path.write_text(as_markdown(review))
+    path.write_text(as_markdown(review), encoding="utf-8")
     r = runner.invoke(app, ["feedback", str(spec), str(path)])
     assert r.exit_code == 0 and "3 points on this version" in r.output
 
     _project(tmp_path, V2)
     r = runner.invoke(app, ["review", str(spec), "--offline"])
     assert "Follow-up of your review of" in r.output
-    html = (tmp_path / ".unboring/001-photo-albums/review.html").read_text()
+    html = (tmp_path / ".unboring/001-photo-albums/review.html").read_text(encoding="utf-8")
     assert "Your last review" in html
     assert "Approved, then changed: look again" in html and "Answered, still open in the spec" in html
     assert "1 approval still holds: Upload path" in html

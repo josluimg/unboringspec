@@ -361,9 +361,10 @@ class KokoroEngine(Engine):
 
     def synth(self, text: str, voice: str, lang: str, speed: float, out: Path, terms: Terms = ()) -> None:
         import numpy as np
-        from kokoro_onnx import Kokoro
 
         if self._model is None:
+            from kokoro_onnx import Kokoro
+
             model, voices = self._paths()
             try:
                 self._model = Kokoro(str(model), str(voices))

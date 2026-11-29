@@ -128,19 +128,19 @@ def test_contrast():
     found = contrast_warnings(":root { --muted: #bbbbbb; }\n@media (prefers-color-scheme: dark) { :root { --ink: #333; } }")
     assert any(w.startswith("light: --muted on --bg") for w in found)
     assert any(w.startswith("dark: --ink on --bg") for w in found)
-    assert contrast_warnings(EXAMPLE.read_text()) == []
+    assert contrast_warnings(EXAMPLE.read_text(encoding="utf-8")) == []
 
 
 # --- finding it, and the CLI -----------------------------------------------------
 
 
 def test_found_in_a_parent_up_to_the_repository_root(tmp_path):
-    (tmp_path / "unboring.css").write_text(":root{}")
+    (tmp_path / "unboring.css").write_text(":root{}", encoding="utf-8")
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
     (repo / "specs").mkdir()
     assert find(repo / "specs") is None  # outside the repository: not ours
-    (repo / "unboring.css").write_text(":root{}")
+    (repo / "unboring.css").write_text(":root{}", encoding="utf-8")
     assert find(repo / "specs") == (repo / "unboring.css").resolve()
 
 
@@ -155,19 +155,19 @@ def _project(tmp_path, monkeypatch):
 
 def test_review_picks_up_unboring_css(tmp_path, monkeypatch):
     out = _project(tmp_path, monkeypatch)
-    (tmp_path / "unboring.css").write_text(EXAMPLE.read_text())
+    (tmp_path / "unboring.css").write_text(EXAMPLE.read_text(encoding="utf-8"))
     r = runner.invoke(app, ["review", "specs/001-photo-albums", "--offline"])
     assert r.exit_code == 0, r.output
-    assert "Theme:" in r.output and "--accent: #0f766e;" in out.read_text()
+    assert "Theme:" in r.output and "--accent: #0f766e;" in out.read_text(encoding="utf-8")
 
 
 def test_theme_option_overrides_and_unsafe_theme_stops(tmp_path, monkeypatch):
     out = _project(tmp_path, monkeypatch)
-    (tmp_path / "unboring.css").write_text(":root { --accent: #123456; }")
-    (tmp_path / "other.css").write_text(":root { --accent: #654321; }")
+    (tmp_path / "unboring.css").write_text(":root { --accent: #123456; }", encoding="utf-8")
+    (tmp_path / "other.css").write_text(":root { --accent: #654321; }", encoding="utf-8")
     r = runner.invoke(app, ["review", "specs/001-photo-albums", "--offline", "--theme", "other.css"])
-    assert r.exit_code == 0 and "#654321" in out.read_text() and "#123456" not in out.read_text()
-    (tmp_path / "unboring.css").write_text("</style>")
+    assert r.exit_code == 0 and "#654321" in out.read_text(encoding="utf-8") and "#123456" not in out.read_text(encoding="utf-8")
+    (tmp_path / "unboring.css").write_text("</style>", encoding="utf-8")
     r = runner.invoke(app, ["review", "specs/001-photo-albums", "--offline"])
     assert r.exit_code == 2 and "not used" in r.output
 
@@ -180,5 +180,5 @@ def test_theme_init_and_check(tmp_path, monkeypatch):
     assert runner.invoke(app, ["theme", "init"]).exit_code == 1  # never overwrites by accident
     r = runner.invoke(app, ["theme", "check"])
     assert r.exit_code == 0 and "AA" in r.output
-    (tmp_path / "unboring.css").write_text(":root { --muted: #cccccc; }")
+    (tmp_path / "unboring.css").write_text(":root { --muted: #cccccc; }", encoding="utf-8")
     assert "Low contrast" in runner.invoke(app, ["theme", "check"]).output

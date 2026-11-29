@@ -65,7 +65,7 @@ def test_no_changes_against_itself():
 
 def _agent(path):
     ir, _ = apply_insights(
-        get_adapter(path).load(path), parse_insights((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text()), "agent"
+        get_adapter(path).load(path), parse_insights((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text(encoding="utf-8")), "agent"
     )
     return ir
 
@@ -88,7 +88,7 @@ def test_one_word_in_the_documents_is_a_change():
 def test_offline_vs_agent_compares_only_what_the_documents_say():
     offline = analysed(V1)
     agent, _ = apply_insights(
-        get_adapter(V1).load(V1), parse_insights((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text()), "agent"
+        get_adapter(V1).load(V1), parse_insights((ROOT / "schemas/examples/001-photo-albums.insights.json").read_text(encoding="utf-8")), "agent"
     )
     changes = compare(offline, agent, "offline run")
     assert any("analysed differently" in n for n in changes.notes)
@@ -146,12 +146,12 @@ def test_second_render_shows_what_changed(tmp_path, monkeypatch):
     r = runner.invoke(app, ["review", str(spec), "--offline"])
     assert r.exit_code == 0 and "Changes since" not in r.output
     page = tmp_path / ".unboring/001-photo-albums/review.html"
-    assert "What changed since" not in page.read_text()
+    assert "What changed since" not in page.read_text(encoding="utf-8")
 
     _project(tmp_path, V2)
     r = runner.invoke(app, ["review", str(spec), "--offline"])
     assert "Changes since the previous version" in r.output and "2 resolved" in r.output
-    html = page.read_text()
+    html = page.read_text(encoding="utf-8")
     assert "What changed since the previous version" in html
     assert 'class="tag tag-chg-resolved">resolved' in html and "was at tasks.md:37" in html
 

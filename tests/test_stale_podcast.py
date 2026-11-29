@@ -96,9 +96,9 @@ def test_podcast_render_records_the_version_and_render_warns_later(tmp_path, mon
 
     r = runner.invoke(app, ["podcast", "render", str(spec), "--engine", "fake"])
     assert r.exit_code == 0, r.output
-    meta = json.loads((wd / PODCAST_META).read_text())
+    meta = json.loads((wd / PODCAST_META).read_text(encoding="utf-8"))
     assert meta["version"] == documents_hash(get_adapter(spec).load(spec).documents) and meta["engine"] == "fake"
-    assert "stale-episode" not in (wd / "review.html").read_text()
+    assert "stale-episode" not in (wd / "review.html").read_text(encoding="utf-8")
 
     r = runner.invoke(app, ["review", str(spec), "--offline"])  # same spec: no warning
     assert "earlier version" not in r.output
@@ -108,4 +108,4 @@ def test_podcast_render_records_the_version_and_render_warns_later(tmp_path, mon
     r = runner.invoke(app, ["review", str(spec), "--offline"])
     assert "The podcast on this page is about an earlier version of the spec (11 changes since)" in r.output
     assert "/unboring-podcast 001-photo-albums" in r.output
-    assert "stale-episode" in (wd / "review.html").read_text()
+    assert "stale-episode" in (wd / "review.html").read_text(encoding="utf-8")

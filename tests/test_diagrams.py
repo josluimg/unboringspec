@@ -157,7 +157,7 @@ def test_check_mermaid(src, ok):
 
 
 def test_agent_diagrams_are_kept_validated_and_capped():
-    data = json.loads(EXAMPLE_INSIGHTS.read_text())
+    data = json.loads(EXAMPLE_INSIGHTS.read_text(encoding="utf-8"))
     ir, dropped = apply_insights(load(SPECKIT), parse_insights(json.dumps(data)), "agent")
     assert dropped == 0
     assert [(d.kind, d.origin) for d in ir.diagrams] == [("system", "agent"), ("journey", "agent"), ("sequence", "agent")]
@@ -178,7 +178,7 @@ def test_agent_diagrams_are_kept_validated_and_capped():
 
 
 def test_page_shows_visual_overview_collapsed():
-    ir, _ = apply_insights(load(SPECKIT), parse_insights(EXAMPLE_INSIGHTS.read_text()), "agent")
+    ir, _ = apply_insights(load(SPECKIT), parse_insights(EXAMPLE_INSIGHTS.read_text(encoding="utf-8")), "agent")
     html = render_html(ir)
     assert "· Visual overview</h2>" in html
     assert html.count('<details class="diagram"') == 5
